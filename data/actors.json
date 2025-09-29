@@ -1,0 +1,100 @@
+[
+  {
+    "id": "a-001",
+    "slug": "kim-arin",
+    "name": "김아린",
+    "age_range": "20s",
+    "gender": "F",
+    "city": "Seoul",
+    "height_cm": 166,
+    "tags": ["내추럴", "감정연기", "청춘"],
+    "thumb": "/sample/arin/thumb.jpg",
+    "previewVideo": "/sample/arin/preview.mp4",
+    "stills": [
+      "/sample/arin/s1.jpg",
+      "/sample/arin/s2.jpg",
+      "/sample/arin/s3.jpg"
+    ],
+    "bio": "단편 위주 출연. 감정 신 강점.",
+    "sns": { "instagram": "https://instagram.com/arin", "youtube": "https://youtube.com/@arin" },
+    "contactEmail": "arin@example.com"
+  },
+  {
+    "id": "a-002",
+    "slug": "park-joon",
+    "name": "박준",
+    "age_range": "20s",
+    "gender": "M",
+    "city": "Busan",
+    "height_cm": 180,
+    "tags": ["차분", "상남자", "독립영화"],
+    "thumb": "/sample/joon/thumb.jpg",
+    "stills": [
+      "/sample/joon/s1.jpg",
+      "/sample/joon/s2.jpg",
+      "/sample/joon/s3.jpg"
+    ],
+    "bio": "광고/바이럴 다수. 묵직한 톤.",
+    "sns": { "instagram": "https://instagram.com/joon" },
+    "contactEmail": "joon@example.com"
+  },
+  {
+    "id": "a-003",
+    "slug": "choi-sena",
+    "name": "최세나",
+    "age_range": "30s",
+    "gender": "F",
+    "city": "Seoul",
+    "height_cm": 170,
+    "tags": ["카리스마", "액션", "스릴러"],
+    "thumb": "/sample/sena/thumb.jpg",
+    "previewVideo": "/sample/sena/preview.mp4",
+    "stills": ["/sample/sena/s1.jpg", "/sample/sena/s2.jpg"],
+    "bio": "무술 소화 가능. 핏한 톤.",
+    "sns": { "instagram": "https://instagram.com/sena" }
+  },
+  {
+    "id": "a-004",
+    "slug": "lee-hamin",
+    "name": "이하민",
+    "age_range": "20s",
+    "gender": "M",
+    "city": "Daegu",
+    "height_cm": 177,
+    "tags": ["청량", "코미디", "상업"],
+    "thumb": "/sample/hamin/thumb.jpg",
+    "stills": ["/sample/hamin/s1.jpg", "/sample/hamin/s2.jpg", "/sample/hamin/s3.jpg"],
+    "bio": "예능 톤 가능. 뮤직비디오 경험.",
+    "sns": { "instagram": "https://instagram.com/hamin" }
+  },
+  {
+    "id": "a-005",
+    "slug": "jung-yerin",
+    "name": "정예린",
+    "age_range": "20s",
+    "gender": "F",
+    "city": "Incheon",
+    "height_cm": 164,
+    "tags": ["섬세", "멜로", "광고"],
+    "thumb": "/sample/yerin/thumb.jpg",
+    "stills": ["/sample/yerin/s1.jpg", "/sample/yerin/s2.jpg"],
+    "bio": "브랜디드 무드. 표정 연기 강점.",
+    "sns": { "instagram": "https://instagram.com/yerin" }
+  },
+  {
+    "id": "a-006",
+    "slug": "han-dohyung",
+    "name": "한도형",
+    "age_range": "30s",
+    "gender": "M",
+    "city": "Seoul",
+    "height_cm": 182,
+    "tags": ["거친", "누아르", "극영화"],
+    "thumb": "/sample/dohyung/thumb.jpg",
+    "stills": ["/sample/dohyung/s1.jpg", "/sample/dohyung/s2.jpg", "/sample/dohyung/s3.jpg"],
+    "bio": "연극 베이스. 안정적인 톤.",
+    "sns": { "instagram": "https://instagram.com/dohyung" }
+  }
+]
+
+

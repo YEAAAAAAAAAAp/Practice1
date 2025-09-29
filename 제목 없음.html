@@ -1,0 +1,817 @@
+
+
+```html:크롤링사이트.html
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTML 파서</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        header h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .parse-section {
+            margin-bottom: 40px;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .parse-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .input-group input[type="url"],
+        .input-group textarea {
+            padding: 12px 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        .input-group input[type="url"]:focus,
+        .input-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .input-group textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            color: white;
+        }
+
+        .results-section {
+            margin-top: 30px;
+        }
+
+        .results-controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .result-card {
+            background: white;
+            border: 1px solid #e1e5e9;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .result-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f8f9fa;
+        }
+
+        .result-header h3 {
+            color: #333;
+            font-size: 1.4rem;
+        }
+
+        .result-header h3 a {
+            color: #667eea;
+            text-decoration: none;
+        }
+
+        .result-header h3 a:hover {
+            text-decoration: underline;
+        }
+
+        .parse-time {
+            color: #666;
+            font-size: 0.9rem;
+            background: #f8f9fa;
+            padding: 5px 10px;
+            border-radius: 15px;
+        }
+
+        .result-content {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .info-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .info-item i {
+            color: #667eea;
+            margin-right: 8px;
+        }
+
+        .info-item strong {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .info-item p {
+            color: #666;
+            margin: 0;
+        }
+
+        .structure-info {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid #e1e5e9;
+        }
+
+        .structure-info h4 {
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .structure-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .structure-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background: white;
+            border-radius: 6px;
+            border: 1px solid #e1e5e9;
+        }
+
+        .structure-item .label {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .structure-item .value {
+            color: #333;
+            font-weight: 600;
+            background: #667eea;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+        }
+
+        .text-preview {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid #e1e5e9;
+        }
+
+        .text-preview h4 {
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .text-content {
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+            border: 1px solid #e1e5e9;
+            color: #666;
+            line-height: 1.6;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .error-message {
+            background: #ffe6e6;
+            color: #d63031;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #d63031;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            color: white;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading p {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .demo-section {
+            background: #e8f4fd;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            border-left: 4px solid #2196F3;
+        }
+
+        .demo-section h3 {
+            color: #1976D2;
+            margin-bottom: 15px;
+        }
+
+        .demo-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .demo-btn {
+            background: #2196F3;
+            color: white;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .demo-btn:hover {
+            background: #1976D2;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            header h1 {
+                font-size: 2rem;
+            }
+            
+            .main-content {
+                padding: 20px;
+            }
+            
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .structure-grid {
+                grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            }
+            
+            .results-controls {
+                flex-direction: column;
+            }
+            
+            .result-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-code"></i> HTML 파서</h1>
+            <p>웹페이지의 HTML을 분석하고 구조화된 데이터를 추출합니다.</p>
+        </header>
+
+        <div class="main-content">
+            <div class="demo-section">
+                <h3><i class="fas fa-lightbulb"></i> 데모 사이트</h3>
+                <p>아래 버튼을 클릭하여 데모 사이트를 빠르게 테스트해보세요:</p>
+                <div class="demo-buttons">
+                    <button class="demo-btn" onclick="testUrl('https://example.com')">Example.com</button>
+                    <button class="demo-btn" onclick="testUrl('https://httpbin.org/html')">HTTPBin HTML</button>
+                    <button class="demo-btn" onclick="testUrl('https://jsonplaceholder.typicode.com')">JSONPlaceholder</button>
+                    <button class="demo-btn" onclick="testUrl('https://www.w3schools.com')">W3Schools</button>
+                </div>
+            </div>
+
+            <div class="parse-section">
+                <h2>단일 URL 파싱</h2>
+                <div class="input-group">
+                    <input type="url" id="singleUrl" placeholder="파싱할 URL을 입력하세요 (예: https://example.com)" required>
+                    <button onclick="parseSingle()" class="btn btn-primary">
+                        <i class="fas fa-search"></i> 파싱 시작
+                    </button>
+                </div>
+            </div>
+
+            <div class="parse-section">
+                <h2>다중 URL 파싱</h2>
+                <div class="input-group">
+                    <textarea id="multipleUrls" placeholder="여러 URL을 한 줄씩 입력하세요&#10;예:&#10;https://example1.com&#10;https://example2.com&#10;https://example3.com" rows="5"></textarea>
+                    <button onclick="parseMultiple()" class="btn btn-secondary">
+                        <i class="fas fa-list"></i> 다중 파싱
+                    </button>
+                </div>
+            </div>
+
+            <div class="results-section" id="resultsSection" style="display: none;">
+                <h2>파싱 결과</h2>
+                <div class="results-controls">
+                    <button onclick="exportData('json')" class="btn btn-success">
+                        <i class="fas fa-download"></i> JSON 내보내기
+                    </button>
+                    <button onclick="clearResults()" class="btn btn-danger">
+                        <i class="fas fa-trash"></i> 결과 지우기
+                    </button>
+                </div>
+                <div id="results"></div>
+            </div>
+        </div>
+
+        <div class="loading" id="loading" style="display: none;">
+            <div class="spinner"></div>
+            <p>파싱 중...</p>
+        </div>
+    </div>
+
+    <script>
+        let currentResults = [];
+
+        // CORS 프록시를 사용한 크롤링 함수
+        async function fetchWithProxy(url) {
+            // CORS 문제를 해결하기 위한 프록시 사용
+            const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(url)}`;
+            
+            try {
+                const response = await fetch(proxyUrl);
+                const data = await response.json();
+                
+                if (data.status.http_code === 200) {
+                    return {
+                        content: data.contents,
+                        url: url,
+                        status: 200
+                    };
+                } else {
+                    throw new Error(`HTTP ${data.status.http_code}`);
+                }
+            } catch (error) {
+                throw new Error(`프록시 요청 실패: ${error.message}`);
+            }
+        }
+
+        // HTML 파싱 함수
+        function parseHTML(html, url) {
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(html, 'text/html');
+            
+            // 제목 추출
+            const title = doc.querySelector('title')?.textContent?.trim() || '제목 없음';
+            
+            // 메타 설명 추출
+            const metaDesc = doc.querySelector('meta[name="description"]')?.getAttribute('content')?.trim() || '';
+            
+            // 메타 키워드 추출
+            const metaKeywords = doc.querySelector('meta[name="keywords"]')?.getAttribute('content')?.trim() || '';
+            const keywords = metaKeywords ? metaKeywords.split(',').map(k => k.trim()).filter(k => k) : [];
+            
+            // 헤딩 추출
+            const headings = {};
+            for (let i = 1; i <= 6; i++) {
+                const hTags = doc.querySelectorAll(`h${i}`);
+                headings[`h${i}`] = Array.from(hTags).map(h => h.textContent.trim());
+            }
+            
+            // 문단 추출
+            const paragraphs = Array.from(doc.querySelectorAll('p'))
+                .map(p => p.textContent.trim())
+                .filter(p => p);
+            
+            // 링크 추출
+            const links = Array.from(doc.querySelectorAll('a[href]'))
+                .map(link => ({
+                    url: new URL(link.href, url).href,
+                    text: link.textContent.trim().substring(0, 100),
+                    title: link.getAttribute('title') || '',
+                    target: link.getAttribute('target') || ''
+                }))
+                .filter(link => link.url.startsWith('http'));
+            
+            // 이미지 추출
+            const images = Array.from(doc.querySelectorAll('img[src]'))
+                .map(img => ({
+                    url: new URL(img.src, url).href,
+                    alt: img.getAttribute('alt') || '',
+                    title: img.getAttribute('title') || '',
+                    width: img.getAttribute('width') || '',
+                    height: img.getAttribute('height') || ''
+                }))
+                .filter(img => img.url.startsWith('http'));
+            
+            // 테이블 추출
+            const tables = Array.from(doc.querySelectorAll('table')).map(table => {
+                const headers = Array.from(table.querySelectorAll('th')).map(th => th.textContent.trim());
+                const rows = Array.from(table.querySelectorAll('tr')).map(tr => 
+                    Array.from(tr.querySelectorAll('td, th')).map(cell => cell.textContent.trim())
+                ).filter(row => row.length > 0);
+                
+                return { headers, rows };
+            });
+            
+            // 폼 추출
+            const forms = Array.from(doc.querySelectorAll('form')).map(form => ({
+                action: form.getAttribute('action') || '',
+                method: form.getAttribute('method') || 'get',
+                inputs: Array.from(form.querySelectorAll('input, textarea, select')).map(input => ({
+                    type: input.getAttribute('type') || input.tagName.toLowerCase(),
+                    name: input.getAttribute('name') || '',
+                    value: input.getAttribute('value') || '',
+                    placeholder: input.getAttribute('placeholder') || '',
+                    required: input.hasAttribute('required')
+                }))
+            }));
+            
+            // 스크립트 추출
+            const scripts = Array.from(doc.querySelectorAll('script')).map(script => ({
+                src: script.getAttribute('src') || '',
+                type: script.getAttribute('type') || '',
+                content_length: script.textContent.length
+            }));
+            
+            // 스타일 추출
+            const styles = Array.from(doc.querySelectorAll('style, link[rel="stylesheet"]')).map(style => {
+                if (style.tagName === 'STYLE') {
+                    return {
+                        type: 'inline',
+                        content_length: style.textContent.length
+                    };
+                } else {
+                    return {
+                        type: 'external',
+                        href: style.getAttribute('href') || '',
+                        media: style.getAttribute('media') || ''
+                    };
+                }
+            });
+            
+            // 텍스트 내용 추출
+            const textContent = doc.body?.textContent?.replace(/\s+/g, ' ').trim() || '';
+            
+            // HTML 구조 분석
+            const htmlStructure = {
+                total_tags: doc.querySelectorAll('*').length,
+                div_count: doc.querySelectorAll('div').length,
+                span_count: doc.querySelectorAll('span').length,
+                p_count: doc.querySelectorAll('p').length,
+                img_count: doc.querySelectorAll('img').length,
+                a_count: doc.querySelectorAll('a').length,
+                table_count: doc.querySelectorAll('table').length,
+                form_count: doc.querySelectorAll('form').length,
+                script_count: doc.querySelectorAll('script').length,
+                style_count: doc.querySelectorAll('style, link[rel="stylesheet"]').length
+            };
+            
+            return {
+                url: url,
+                title: title,
+                meta_description: metaDesc,
+                meta_keywords: keywords,
+                headings: headings,
+                paragraphs: paragraphs,
+                links: links,
+                images: images,
+                tables: tables,
+                forms: forms,
+                scripts: scripts,
+                styles: styles,
+                text_content: textContent,
+                html_structure: htmlStructure,
+                parse_time: new Date().toLocaleString('ko-KR')
+            };
+        }
+
+        async function parseSingle() {
+            const url = document.getElementById('singleUrl').value.trim();
+            if (!url) {
+                alert('URL을 입력해주세요.');
+                return;
+            }
+
+            showLoading();
+            try {
+                const result = await fetchWithProxy(url);
+                const parsedData = parseHTML(result.content, result.url);
+                currentResults = [parsedData];
+                displayResults([parsedData]);
+            } catch (error) {
+                alert('파싱 중 오류가 발생했습니다: ' + error.message);
+            } finally {
+                hideLoading();
+            }
+        }
+
+        async function parseMultiple() {
+            const urlsText = document.getElementById('multipleUrls').value.trim();
+            
+            if (!urlsText) {
+                alert('URL 목록을 입력해주세요.');
+                return;
+            }
+
+            const urls = urlsText.split('\n').filter(url => url.trim());
+            if (urls.length === 0) {
+                alert('유효한 URL을 입력해주세요.');
+                return;
+            }
+
+            showLoading();
+            try {
+                const results = [];
+                for (const url of urls.slice(0, 5)) { // 최대 5개 URL
+                    try {
+                        const result = await fetchWithProxy(url.trim());
+                        const parsedData = parseHTML(result.content, result.url);
+                        results.push(parsedData);
+                    } catch (error) {
+                        results.push({
+                            url: url.trim(),
+                            error: error.message
+                        });
+                    }
+                    // 요청 간격 조절
+                    await new Promise(resolve => setTimeout(resolve, 1000));
+                }
+                currentResults = results;
+                displayResults(results);
+            } catch (error) {
+                alert('파싱 중 오류가 발생했습니다: ' + error.message);
+            } finally {
+                hideLoading();
+            }
+        }
+
+        function testUrl(url) {
+            document.getElementById('singleUrl').value = url;
+            parseSingle();
+        }
+
+        function displayResults(results) {
+            const resultsSection = document.getElementById('resultsSection');
+            const resultsDiv = document.getElementById('results');
+            
+            resultsSection.style.display = 'block';
+            resultsDiv.innerHTML = '';
+
+            results.forEach((result, index) => {
+                const resultCard = document.createElement('div');
+                resultCard.className = 'result-card';
+                
+                if (result.error) {
+                    resultCard.innerHTML = `
+                        <div class="error-message">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <strong>오류:</strong> ${result.error}
+                        </div>
+                    `;
+                } else {
+                    resultCard.innerHTML = `
+                        <div class="result-header">
+                            <h3><a href="${result.url}" target="_blank">${result.title}</a></h3>
+                            <span class="parse-time">${result.parse_time}</span>
+                        </div>
+                        
+                        <div class="result-content">
+                            <div class="info-grid">
+                                <div class="info-item">
+                                    <i class="fas fa-info-circle"></i>
+                                    <strong>메타 설명:</strong>
+                                    <p>${result.meta_description || '설명 없음'}</p>
+                                </div>
+                                
+                                <div class="info-item">
+                                    <i class="fas fa-tags"></i>
+                                    <strong>키워드:</strong>
+                                    <p>${result.meta_keywords.length > 0 ? result.meta_keywords.join(', ') : '키워드 없음'}</p>
+                                </div>
+                            </div>
+
+                            <div class="structure-info">
+                                <h4><i class="fas fa-sitemap"></i> HTML 구조 분석</h4>
+                                <div class="structure-grid">
+                                    <div class="structure-item">
+                                        <span class="label">전체 태그:</span>
+                                        <span class="value">${result.html_structure.total_tags}개</span>
+                                    </div>
+                                    <div class="structure-item">
+                                        <span class="label">DIV:</span>
+                                        <span class="value">${result.html_structure.div_count}개</span>
+                                    </div>
+                                    <div class="structure-item">
+                                        <span class="label">P:</span>
+                                        <span class="value">${result.html_structure.p_count}개</span>
+                                    </div>
+                                    <div class="structure-item">
+                                        <span class="label">IMG:</span>
+                                        <span class="value">${result.html_structure.img_count}개</span>
+                                    </div>
+                                    <div class="structure-item">
+                                        <span class="label">A:</span>
+                                        <span class="value">${result.html_structure.a_count}개</span>
+                                    </div>
+                                    <div class="structure-item">
+                                        <span class="label">TABLE:</span>
+                                        <span class="value">${result.html_structure.table_count}개</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="text-preview">
+                                <h4><i class="fas fa-file-text"></i> 텍스트 내용 미리보기</h4>
+                                <div class="text-content">
+                                    ${result.text_content.substring(0, 500)}${result.text_content.length > 500 ? '...' : ''}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                resultsDiv.appendChild(resultCard);
+            });
+        }
+
+        function exportData(format) {
+            if (currentResults.length === 0) {
+                alert('내보낼 데이터가 없습니다.');
+                return;
+            }
+
+            if (format === 'json') {
+                const dataStr = JSON.stringify(currentResults, null, 2);
+                const dataBlob = new Blob([dataStr], {type: 'application/json'});
+                const url = URL.createObjectURL(dataBlob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = 'html_parse_results.json';
+                link.click();
+                URL.revokeObjectURL(url);
+            }
+        }
+
+        function clearResults() {
+            currentResults = [];
+            document.getElementById('resultsSection').style.display = 'none';
+            document.getElementById('results').innerHTML = '';
+        }
+
+        function showLoading() {
+            document.getElementById('loading').style.display = 'flex';
+        }
+
+        function hideLoading() {
+            document.getElementById('loading').style.display = 'none';
+        }
+
+        // Enter 키로 단일 URL 파싱 실행
+        document.getElementById('singleUrl').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                parseSingle();
+            }
+        });
+    </script>
+</body>
+</html>
+```

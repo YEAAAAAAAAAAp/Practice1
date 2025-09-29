@@ -1,0 +1,61 @@
+[
+  {
+    "id": "d-001",
+    "slug": "lee-jiwon",
+    "name": "이지원",
+    "city": "Seoul",
+    "preferredGenres": ["멜로", "드라마"],
+    "preferredTones": ["담백", "섬세"],
+    "needs": ["감정연기", "청춘"],
+    "thumb": "/sample/directors/jiwon.jpg",
+    "bio": "청춘 멜로 중심의 단편 프로젝트 진행 중.",
+    "references": ["https://vimeo.com/"],
+    "sns": { "instagram": "https://instagram.com/jiwon" }
+  },
+  {
+    "id": "d-002",
+    "slug": "park-minsu",
+    "name": "박민수",
+    "city": "Busan",
+    "preferredGenres": ["스릴러", "액션"],
+    "preferredTones": ["거친", "다크"],
+    "needs": ["액션", "카리스마"],
+    "thumb": "/sample/directors/minsu.jpg",
+    "bio": "저예산 스릴러 장편 개발.",
+    "references": ["https://youtube.com/"]
+  },
+  {
+    "id": "d-003",
+    "slug": "cho-hana",
+    "name": "조하나",
+    "city": "Incheon",
+    "preferredGenres": ["코미디", "광고"],
+    "preferredTones": ["경쾌", "유쾌"],
+    "needs": ["코미디", "상업"],
+    "thumb": "/sample/directors/hana.jpg",
+    "bio": "브랜디드 콘텐츠 다수 연출.",
+    "references": ["https://example.com/"]
+  },
+  {
+    "id": "d-004",
+    "slug": "kim-donghyuk",
+    "name": "김동혁",
+    "city": "Daegu",
+    "preferredGenres": ["누아르", "극영화"],
+    "preferredTones": ["묵직", "차분"],
+    "needs": ["누아르", "거친"],
+    "thumb": "/sample/directors/donghyuk.jpg"
+  },
+  {
+    "id": "d-005",
+    "slug": "yoon-sora",
+    "name": "윤소라",
+    "city": "Seoul",
+    "preferredGenres": ["뮤직비디오", "드라마"],
+    "preferredTones": ["몽환", "감성"],
+    "needs": ["브랜디드", "표정연기"],
+    "thumb": "/sample/directors/sora.jpg"
+  }
+]
+
+
